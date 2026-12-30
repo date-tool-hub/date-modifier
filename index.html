@@ -1255,10 +1255,10 @@ if (!langRes.ok) {
 const langBuffer = await langRes.arrayBuffer();
 const langData = new Uint8Array(langBuffer);
 
-const worker = await T.createWorker({
+const worker = await T.createWorker([{
   code: 'eng',
   data: langData
-}, 1, {
+}], 1, {
   workerPath: './worker.min.js',
   corePath: './tesseract-core.wasm.js',
   gzip: true
