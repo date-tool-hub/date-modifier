@@ -1263,9 +1263,15 @@ if ('caches' in window) {
   langRes = await fetch(langUrl);
   if (!langRes.ok) throw new Error('语言包加载失败: ' + langRes.status);
 }
-const langBuffer = await langRes.arrayBuffer();
-const langData = new Uint8Array(langBuffer);
-
+let langBuffer = await langRes.arrayBuffer();
+        let langData = new Uint8Array(langBuffer);
+        // 自动检测是否为 gzip 压缩包（文件头前两字节为 1F 8B），如果是就自动解压
+        if (langData[0] === 0x1f && langData[1] === 0x8b) {
+          const ds = new DecompressionStream('gzip');
+          const decompressedStream = new Blob([langData]).stream().pipeThrough(ds);
+          langBuffer = await new Response(decompressedStream).arrayBuffer();
+          langData = new Uint8Array(langBuffer);
+        }
 const worker = await T.createWorker([{
   code: 'eng',
   data: langData
