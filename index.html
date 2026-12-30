@@ -1246,12 +1246,28 @@
         if (state.cachedWorker) return state.cachedWorker;
         setStatus('正在初始化 OCR 引擎（首次加载需数秒）...', 'busy');
         const T = await loadTesseractScript();
-        const worker = await T.createWorker('eng', 1, {
+        const T = await loadTesseractScript();
+
+// 由主线程直接以 .js 后缀下载语言包，彻底绕过防火墙 403
+const langRes = await fetch('./eng_lang.js');
+if (!langRes.ok) {
+  throw new Error('语言包加载失败: ' + langRes.status);
+}
+const langBuffer = await langRes.arrayBuffer();
+const langData = new Uint8Array(langBuffer);
+
+const worker = await T.createWorker({
+  code: 'eng',
+  data: langData
+}, 1, {
   workerPath: './worker.min.js',
   corePath: './tesseract-core.wasm.js',
-  langPath: '.',
-  gzip: false
+  gzip: true
 });
+
+await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
+state.cachedWorker = worker;
+return worker;
         await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
         state.cachedWorker = worker;
         return worker;
