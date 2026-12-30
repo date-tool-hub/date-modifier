@@ -1250,7 +1250,7 @@
   workerPath: './worker.min.js',
   corePath: './tesseract-core.wasm.js',
   langPath: '.',
-  gzip: true
+  gzip: false
 });
         await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
         state.cachedWorker = worker;
