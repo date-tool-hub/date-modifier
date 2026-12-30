@@ -1248,9 +1248,20 @@
         const T = await loadTesseractScript();
 
 // 由主线程直接以 .js 后缀下载语言包，彻底绕过防火墙 403
-const langRes = await fetch('./eng_lang.js');
-if (!langRes.ok) {
-  throw new Error('语言包加载失败: ' + langRes.status);
+const langUrl = './eng_lang.js';
+let langRes;
+if ('caches' in window) {
+  const cache = await caches.open('ocr-lang-v1');
+  langRes = await cache.match(langUrl);
+  if (!langRes) {
+    const netRes = await fetch(langUrl);
+    if (!netRes.ok) throw new Error('语言包加载失败: ' + netRes.status);
+    await cache.put(langUrl, netRes.clone());
+    langRes = netRes;
+  }
+} else {
+  langRes = await fetch(langUrl);
+  if (!langRes.ok) throw new Error('语言包加载失败: ' + langRes.status);
 }
 const langBuffer = await langRes.arrayBuffer();
 const langData = new Uint8Array(langBuffer);
