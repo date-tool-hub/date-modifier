@@ -1246,7 +1246,6 @@
         if (state.cachedWorker) return state.cachedWorker;
         setStatus('正在初始化 OCR 引擎（首次加载需数秒）...', 'busy');
         const T = await loadTesseractScript();
-        const T = await loadTesseractScript();
 
 // 由主线程直接以 .js 后缀下载语言包，彻底绕过防火墙 403
 const langRes = await fetch('./eng_lang.js');
