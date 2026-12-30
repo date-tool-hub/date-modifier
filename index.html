@@ -1272,14 +1272,16 @@ let langBuffer = await langRes.arrayBuffer();
           langBuffer = await new Response(decompressedStream).arrayBuffer();
           langData = new Uint8Array(langBuffer);
         }
-const worker = await T.createWorker([{
-  code: 'eng',
-  data: langData
-}], 1, {
-  workerPath: './worker.min.js',
-  corePath: './tesseract-core.wasm.js',
-  gzip: false
-});
+const worker = await T.createWorker({
+          workerPath: './worker.min.js',
+          corePath: './tesseract-core.wasm.js',
+          gzip: false
+        });
+        await worker.loadLanguage({
+          code: 'eng',
+          data: langData
+        });
+        await worker.initialize('eng');
 
 await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
 state.cachedWorker = worker;
