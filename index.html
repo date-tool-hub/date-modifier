@@ -1416,6 +1416,7 @@
             for (const roi of rois) {
               const pre = createPreprocessedCanvas(roi.x, roi.y, roi.w, roi.h, 2.5, true);
               const res = await worker.recognize(pre);
+              console.log('【OCR原始文字】', res?.data?.text);
               const text = extractDateText(res?.data?.text || '');
               if (text) {
                 collected.push({ text, x: roi.x, y: roi.y, w: roi.w, h: roi.h, source: '红框ROI' });
@@ -1429,6 +1430,7 @@
           const leftPre = createPreprocessedCanvas(0, 0, leftW, imgH, 2.0, true);
           await worker.setParameters({ tessedit_pageseg_mode: '11' });
           const leftRes = await worker.recognize(leftPre);
+          console.log('【OCR原始文字】', res?.data?.text);
           collected.push(...extractDatesFromOcrWords(leftRes?.data?.words, 0, 0, 2.0, '左侧扫描'));
 
           // 通道 C：全面模式增加整图扫描
@@ -1438,6 +1440,7 @@
             const fullPre = createPreprocessedCanvas(0, 0, imgW, imgH, fullScale, true);
             await worker.setParameters({ tessedit_pageseg_mode: '11' });
             const fullRes = await worker.recognize(fullPre);
+            console.log('【OCR原始文字】', res?.data?.text);
             collected.push(...extractDatesFromOcrWords(fullRes?.data?.words, 0, 0, fullScale, '整图'));
           }
 
