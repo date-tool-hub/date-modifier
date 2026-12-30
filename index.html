@@ -736,7 +736,7 @@
       'use strict';
 
       // ==================== 1. 常量与全局状态 ====================
-      const TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      const TESSERACT_CDN = './tesseract.min.js';
       const CHAR_WHITELIST = '0123456789-/:.ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ';
       const CANDIDATE_FONTS = [
         'Roboto', 'Segoe UI', 'Inter', 'Arial', 'Calibri',
@@ -1246,7 +1246,12 @@
         if (state.cachedWorker) return state.cachedWorker;
         setStatus('正在初始化 OCR 引擎（首次加载需数秒）...', 'busy');
         const T = await loadTesseractScript();
-        const worker = await T.createWorker('eng');
+        const worker = await T.createWorker('eng', 1, {
+  workerPath: './worker.min.js',
+  corePath: './tesseract-core.wasm.js',
+  langPath: '.',
+  gzip: false
+});
         await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
         state.cachedWorker = worker;
         return worker;
