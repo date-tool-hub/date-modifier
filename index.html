@@ -1281,7 +1281,7 @@ const worker = await T.createWorker({
         await worker.load();
         await worker.loadLanguage('eng');
         await worker.initialize('eng');
-await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
+        await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
 state.cachedWorker = worker;
 return worker;
         await worker.setParameters({ tessedit_char_whitelist: CHAR_WHITELIST });
